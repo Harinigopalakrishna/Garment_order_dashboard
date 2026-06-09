@@ -1,0 +1,159 @@
+  <!DOCTYPE html>
+<html>
+<head>
+    <title>Garment Order Dashboard</title>
+
+    <!-- <link rel="stylesheet"
+          href="{{ url_for('static', filename='Style.css') }}"> -->
+          <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>Garment Company Order Dashboard</h1>
+</header>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2>Add New Order</h2>
+
+        <form action="/add_order" method="POST">
+
+            <input type="text"
+                   name="customerName"
+                   placeholder="Customer Name"
+                   required>
+
+            <input type="text"
+                   name="customerPhone"
+                   placeholder="Phone"
+                   required>
+
+            <input type="text"
+                   name="customerAddress"
+                   placeholder="Address"
+                   required>
+
+            <select name="product">
+
+                {% for g in garments %}
+                <option value="{{ g.name }}">
+                    {{ g.name }}
+                </option>
+                {% endfor %}
+
+            </select>
+
+            <input type="number"
+                   name="quantity"
+                   value="1"
+                   min="1"
+                   required>
+
+            <button type="submit">
+                Add Order
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Available Garments</h2>
+
+        <table>
+
+            <tr>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Discount</th>
+                <th>Final Price</th>
+            </tr>
+
+            {% for g in garments %}
+
+            <tr>
+
+                <td>{{ g.name }}</td>
+
+                <td>${{ g.price }}</td>
+
+                <td>{{ g.discount }}%</td>
+
+                <td>
+                    ${{ (g.price-(g.price*g.discount/100))|round(2) }}
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    <div class="card">
+
+        <h2>All Orders</h2>
+
+        {% for order in orders %}
+
+        <div class="order">
+
+            <h3>Order #{{ order.id }}</h3>
+
+            <p><b>Name:</b> {{ order.customer_name }}</p>
+
+            <p><b>Phone:</b> {{ order.phone }}</p>
+
+            <p><b>Address:</b> {{ order.address }}</p>
+
+            <p><b>Product:</b> {{ order.product }}</p>
+
+            <p><b>Quantity:</b> {{ order.quantity }}</p>
+
+            <p><b>Total:</b> ${{ order.total }}</p>
+
+            <p><b>Status:</b> {{ order.status }}</p>
+
+            <form action="/update_status/{{ order.id }}"
+                  method="POST">
+
+                <select name="status">
+
+                    <option value="Pending">
+                        Pending
+                    </option>
+
+                    <option value="Processing">
+                        Processing
+                    </option>
+
+                    <option value="Delivered">
+                        Delivered
+                    </option>
+
+                </select>
+
+                <button type="submit">
+                    Update Status
+                </button>
+
+            </form>
+
+        </div>
+
+        {% endfor %}
+
+        <h2>Total Sales: ${{ total_sales }}</h2>
+
+    </div>
+
+</div>
+
+</body>
+</html>
